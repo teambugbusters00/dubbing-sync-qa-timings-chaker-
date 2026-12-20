@@ -104,16 +104,25 @@ async function main() {
     return {threshold:Number(threshold.toFixed(2)),val};
   }).sort((a,b)=>b.val.f1-a.val.f1 || a.val.fp-b.val.fp || Math.abs(a.threshold-.5)-Math.abs(b.threshold-.5));
   model.threshold=ranked[0].threshold;
-  model.metadata={name:"Tamil speech pilot",training_commit:process.env.GITHUB_SHA||null,
+  const trainSources=[...new Set(trainClips.filter(c=>c.label).map(c=>c.source))].sort();
+  model.metadata={name:trainSources.some(x=>x.includes("fleurs"))?"Multilingual speech pilot":"Tamil speech pilot",
+    speech_sources:trainSources,training_commit:process.env.GITHUB_SHA||null,
     workflow_run:process.env.GITHUB_RUN_ID||null,training_examples:trainClips.length};
-  const trained=confusion(labels(test),predictClip(test,probs(test,model),model.threshold));
+  const trainedPredictions=predictClip(test,probs(test,model),model.threshold);
+  const trained=confusion(labels(test),trainedPredictions);
   const metrics={task:"clip-level speech presence on held-out clips; not boundary accuracy",seed:learn.seed,
     training_commit:model.metadata.training_commit,workflow_run:model.metadata.workflow_run,
     datasets:fs.existsSync(path.join(input,"dataset_manifest.json")) ? JSON.parse(fs.readFileSync(path.join(input,"dataset_manifest.json"),"utf8")) : null,
     split:{train:summarize(trainClips),dev:summarize(dev),test:summarize(test)},
     validation:{threshold:model.threshold,...ranked[0].val},test:{trained,energy:benchmarkEnergy(test)}};
-  if (process.argv.includes("--silero"))
-    metrics.test.silero=confusion(labels(test),await require("./silero-eval.cjs").evaluate(test));
+  const sileroPredictions=process.argv.includes("--silero")?await require("./silero-eval.cjs").evaluate(test):null;
+  if(sileroPredictions) metrics.test.silero=confusion(labels(test),sileroPredictions);
+  metrics.test_by_source=Object.fromEntries(Object.keys(summarize(test).sources).map(source=>{
+    const indexes=test.flatMap((c,i)=>c.source===source?[i]:[]);
+    const actual=indexes.map(i=>test[i].label);
+    const summarizeSource=pred=>({label:actual[0],detected:indexes.filter(i=>pred[i]).length,total:indexes.length});
+    return [source,{trained:summarizeSource(trainedPredictions),...(sileroPredictions?{silero:summarizeSource(sileroPredictions)}:{})}];
+  }));
   fs.mkdirSync(output,{recursive:true});
   fs.writeFileSync(path.join(output,"tamil-vad.json"),JSON.stringify(model,null,2)+"\n");
   fs.writeFileSync(path.join(output,"metrics.json"),JSON.stringify(metrics,null,2)+"\n");

@@ -81,8 +81,8 @@ node demo/speech_qa/score.cjs /tmp/dub-speech-fixture
 The speech fixture generator needs an FFmpeg build with Flite. To score the AI run as well, click **Compare speech sample**, download its JSON report, and pass that report's path as the second argument to `score.cjs`. The score counts exact matches against each cue’s expected flag set. This is a controlled regression check, not an estimate of accuracy on studio mixes or any particular language.
 
 
-## Custom Tamil speech pilot
+## Custom multilingual speech pilot
 
-The GitHub Actions workflow trains a small logistic detector on open Tamil word recordings and separate non-speech examples. Browser inference uses the same 32 ms feature extraction as training. Train, validation, and test are separate; validation chooses the cutoff and the untouched test is used for comparison with the energy baseline and pretrained Silero v5. Only weights and aggregate metrics go to the browser, not training clips.
+The GitHub Actions workflow trains a small logistic detector on open Tamil word recordings, a small set of Hindi and US English FLEURS excerpts, and separate non-speech examples. Browser inference uses the same 32 ms feature extraction as training. Train, validation, and test are separate; validation chooses the cutoff and the untouched test is used for comparison with the energy baseline and pretrained Silero v5. Only weights and aggregate metrics go to the browser, not training clips.
 
 See [dataset and evaluation details](training/DATA.md). This pilot detects speech presence, not Tamil words or speakers. The held-out test measures clip-level detection, not exact dialogue timing or multilingual dubbing quality. Silero remains available separately.
