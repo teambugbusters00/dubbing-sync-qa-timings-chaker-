@@ -1,0 +1,11 @@
+1
+00:00:00,600 --> 00:00:01,900
+The morning train is here.
+
+2
+00:00:03,400 --> 00:00:04,710
+Wait for the second bell.
+
+3
+00:00:07,000 --> 00:00:08,450
+This line was not recorded.

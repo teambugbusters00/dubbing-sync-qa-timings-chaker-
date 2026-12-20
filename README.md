@@ -4,6 +4,12 @@ A small review tool for dubbing editors. Given the expected dialogue timing as S
 
 It shows which timestamps need a listen. It does not modify the audio.
 
+## Why this exists
+
+[Spectral’s technology overview](https://spectralstudios.ai/technology/) describes a dubbing workflow that preserves delivery and timing across languages. [Cynapto’s public Tamil QC Lead posting](https://in.indeed.com/viewjob?jk=56e78efe278581d2) describes reviewers checking dubbed audio and keeping track of recurring issues. Those sources point to a useful question: can we show a reviewer where to listen first, even when sound effects are louder than the dialogue?
+
+Dub Sync QA compares detected speech with the expected cue windows and gives reviewers timestamps and replay, rather than trying to approve a dub. This is an independent prototype, not a claim about gaps in Cynapto or Spectral's internal tools.
+
 ## Try it
 
 Python 3.9+; no API key or Python package installation.
@@ -42,12 +48,34 @@ It scans the dialogue stem in 10 ms RMS windows, bridges short pauses, and assoc
 
 This is a timing triage tool, not a lip-sync score, speech recognizer, or dubbing quality grade. Quiet speech, noise, music, overlapping dialogue, or mismatched timeline origins can produce misleading flags. Reviewers should decide whether each flagged line needs a fix. The synthetic fixture does not establish accuracy on real dialogue.
 
-Inspired by public descriptions of [Spectral’s localization workflow](https://spectralstudios.ai/technology/). This is an independent prototype, not part of Spectral or Cynapto.
-
 ## Browser demo
 
-Serve the `web/` directory from the repo root with `python3 -m http.server 8000 --directory web`
-and open `http://localhost:8000`. **Try sample** runs the same five-cue fixture.
-Clicking a cue jumps the local audio player to that time. The page does not upload
-selected files. Run `node web/test.cjs` to confirm that browser scoring exactly
-matches the checked-in Python report.
+Open the [live demo](https://dub-sync-qa.onrender.com), or serve the `web/` directory from the repo root with `python3 -m http.server 8000 --directory web` and open `http://localhost:8000`.
+
+- **Try tone sample** runs the five-cue energy baseline test.
+- **Compare speech sample** runs both detectors on the same 10.8-second clip. It includes generated speech, a deliberately late cue, a missing line replaced by a tone, and a second tone outside any cue.
+- **Analyze files** takes your own SRT and mono 16-bit PCM WAV. Choose **AI speech + baseline comparison** to see the two sets of flags side by side. Select the timestamp to listen from that cue, or download the JSON review.
+
+The AI mode uses the pretrained [Silero VAD v5](https://github.com/snakers4/silero-vad) model, a pinned ONNX artifact from [vad-web](https://docs.vad.ricky0123.com/user-guide/browser/), with ONNX Runtime Web. It estimates where speech starts and stops; it does not transcribe, identify a speaker, check translation, or measure lip-sync. Both modes use the same cue matcher and timing tolerance. The AI model runs in the browser; the page fetches pinned model and runtime assets from jsDelivr only when AI mode runs. Selected audio and subtitles are not uploaded. AI mode accepts clips up to three minutes. If the model cannot load, use the energy baseline.
+
+### What changed
+
+Two labeled 10.8-second clips use the same three cues and 250 ms tolerance. Only the interfering sound changes.
+
+| Synthetic probe | Energy baseline | Silero v5 |
+| --- | ---: | ---: |
+| Tone | 2/3 cue flag sets | 3/3 cue flag sets |
+| Seeded broadband noise | 2/3 cue flag sets | 3/3 cue flag sets |
+
+The baseline treated the sound in the missing line as dialogue. Silero v5 flagged that cue as missing and still caught the deliberately late line. See [the evaluation notes](demo/speech_qa/README.md) for the fixture, scoring and model comparison.
+
+### Reproduce the checks
+
+```sh
+python3 -m unittest -v
+node web/test.cjs
+python3 demo/speech_qa/make_fixture.py /tmp/dub-speech-fixture
+node demo/speech_qa/score.cjs /tmp/dub-speech-fixture
+```
+
+The speech fixture generator needs an FFmpeg build with Flite. To score the AI run as well, click **Compare speech sample**, download its JSON report, and pass that report's path as the second argument to `score.cjs`. The score counts exact matches against each cue’s expected flag set. This is a controlled regression check, not an estimate of accuracy on studio mixes or any particular language.

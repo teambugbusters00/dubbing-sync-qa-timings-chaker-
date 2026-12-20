@@ -11,7 +11,7 @@ function parseSrt(source) {
  const start=time(m[1]),stop=time(m[2]);if(stop<=start||start<end)throw Error("Cues must be ordered and non-overlapping.");
  end=stop;return {cue:+id,start,end:stop,text:rest.join("\n")};});
 }
-function detectWav(buffer, floor=-36) {
+function readWav(buffer) {
  const v=new DataView(buffer);
  const tag=i=>String.fromCharCode(...new Uint8Array(buffer,i,4));
  if(v.byteLength<44||tag(0)!=="RIFF"||tag(8)!=="WAVE")throw Error("Not a PCM WAV file.");
@@ -24,10 +24,14 @@ function detectWav(buffer, floor=-36) {
  i=start+n+(n%2);}
  if(!fmt||!pcm||fmt.format!==1||fmt.channels!==1||fmt.bits!==16||fmt.align!==2||fmt.rate<1000||pcm.length%2)throw Error("Use a mono, 16-bit PCM dialogue-stem WAV.");
  const count=pcm.length/2,duration=Math.round(1000*count/fmt.rate);if(duration>20*60*1000)throw Error("Use a clip no longer than 20 minutes.");
- const step=Math.max(1,Math.round(fmt.rate/100)),level=(32768*10**(floor/20))**2;
- let start=null;const spans=[],ms=f=>Math.round(1000*f/fmt.rate);
+ return {view:v,offset:pcm.start,count,rate:fmt.rate,duration};
+}
+function detectWav(buffer, floor=-36) {
+ const {view:v,offset,count,rate,duration}=readWav(buffer);
+ const step=Math.max(1,Math.round(rate/100)),level=(32768*10**(floor/20))**2;
+ let start=null;const spans=[],ms=f=>Math.round(1000*f/rate);
  for(let i=0;i<count;i+=step){const end=Math.min(i+step,count);let sum=0;
- for(let j=i;j<end;j++){const x=v.getInt16(pcm.start+2*j,true);sum+=x*x;}
+ for(let j=i;j<end;j++){const x=v.getInt16(offset+2*j,true);sum+=x*x;}
  if(sum>=level*(end-i)){if(start===null)start=i;}else if(start!==null){spans.push([ms(start),ms(i)]);start=null;}}
  if(start!==null)spans.push([ms(start),duration]);const merged=[];
  for(const s of spans){const last=merged[merged.length-1];if(last&&s[0]-last[1]<=120)last[1]=s[1];else merged.push(s);}
@@ -59,5 +63,5 @@ function sample(){
  for(const [a,b] of activity)for(let i=a*8;i<b*8;i++)d.setInt16(44+i*2,9000*Math.sin(2*Math.PI*220*i/rate),true);
  return {srt,wav};
 }
-const api={analyze,sample,parseSrt,detectWav};if(typeof module!=="undefined")module.exports=api;else globalThis.DubSyncQA=api;
+const api={analyze,sample,parseSrt,readWav,detectWav,review};if(typeof module!=="undefined")module.exports=api;else globalThis.DubSyncQA=api;
 })();
