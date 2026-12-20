@@ -1,0 +1,10 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { analyze, sample } = require("./timing.js");
+const fixture = sample();
+const expected = JSON.parse(fs.readFileSync(path.join(__dirname,"../demo/report.json"),"utf8"));
+assert.deepEqual(analyze(fixture.srt, fixture.wav), expected);
+assert.throws(() => analyze("invalid", fixture.wav), /numbered/);
+assert.throws(() => analyze(fixture.srt, new ArrayBuffer(2)), /PCM WAV/);
+console.log("Browser scoring matches the Python fixture; invalid inputs rejected.");

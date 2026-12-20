@@ -43,3 +43,11 @@ It scans the dialogue stem in 10 ms RMS windows, bridges short pauses, and assoc
 This is a timing triage tool, not a lip-sync score, speech recognizer, or dubbing quality grade. Quiet speech, noise, music, overlapping dialogue, or mismatched timeline origins can produce misleading flags. Reviewers should decide whether each flagged line needs a fix. The synthetic fixture does not establish accuracy on real dialogue.
 
 Inspired by public descriptions of [Spectral’s localization workflow](https://spectralstudios.ai/technology/). This is an independent prototype, not part of Spectral or Cynapto.
+
+## Browser demo
+
+Serve the `web/` directory from the repo root with `python3 -m http.server 8000 --directory web`
+and open `http://localhost:8000`. **Try sample** runs the same five-cue fixture.
+Clicking a cue jumps the local audio player to that time. The page does not upload
+selected files. Run `node web/test.cjs` to confirm that browser scoring exactly
+matches the checked-in Python report.
