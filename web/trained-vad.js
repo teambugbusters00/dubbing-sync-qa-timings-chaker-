@@ -80,6 +80,8 @@
   }
 
   function predictFrame(features, model) {
+    // Do not classify digital silence or near-zero codec residue as speech.
+    if (features[0] < -5) return 0;
     let logit = model.bias;
     for (let i = 0; i < FEATURE_NAMES.length; i++) {
       logit += model.weights[i] * ((features[i] - model.mean[i]) / model.scale[i]);
