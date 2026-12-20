@@ -1,0 +1,107 @@
+{
+  "audio_duration_ms": 9000,
+  "tolerance_ms": 180,
+  "cues": [
+    {
+      "cue": 1,
+      "text": "Synthetic cue 1",
+      "expected_ms": [
+        500,
+        1300
+      ],
+      "observed_ms": [
+        500,
+        1300
+      ],
+      "offsets": {
+        "start_ms": 0,
+        "end_ms": 0
+      },
+      "flags": [],
+      "ambiguous_segments_ms": []
+    },
+    {
+      "cue": 2,
+      "text": "Synthetic cue 2",
+      "expected_ms": [
+        2000,
+        2800
+      ],
+      "observed_ms": [
+        2300,
+        2800
+      ],
+      "offsets": {
+        "start_ms": 300,
+        "end_ms": 0
+      },
+      "flags": [
+        "late_start"
+      ],
+      "ambiguous_segments_ms": []
+    },
+    {
+      "cue": 3,
+      "text": "Synthetic cue 3",
+      "expected_ms": [
+        3500,
+        4300
+      ],
+      "observed_ms": [
+        3500,
+        4000
+      ],
+      "offsets": {
+        "start_ms": 0,
+        "end_ms": -300
+      },
+      "flags": [
+        "early_end"
+      ],
+      "ambiguous_segments_ms": []
+    },
+    {
+      "cue": 4,
+      "text": "Synthetic cue 4",
+      "expected_ms": [
+        5000,
+        5800
+      ],
+      "observed_ms": null,
+      "offsets": null,
+      "flags": [
+        "missing_activity"
+      ],
+      "ambiguous_segments_ms": []
+    },
+    {
+      "cue": 5,
+      "text": "Synthetic cue 5",
+      "expected_ms": [
+        6500,
+        7300
+      ],
+      "observed_ms": [
+        6700,
+        7500
+      ],
+      "offsets": {
+        "start_ms": 200,
+        "end_ms": 200
+      },
+      "flags": [
+        "late_start",
+        "late_end"
+      ],
+      "ambiguous_segments_ms": []
+    }
+  ],
+  "review_cues": 4,
+  "unassigned_activity_ms": [
+    [
+      8100,
+      8350
+    ]
+  ],
+  "activity_floor_dbfs": -36
+}

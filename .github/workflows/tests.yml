@@ -1,0 +1,14 @@
+name: Timing QA tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -v
+      - run: |
+          python3 demo/make_fixture.py
+          python3 dub_sync_qa.py demo/expected.srt demo/dubbed.wav --json > /tmp/report.json
+          diff -u demo/report.json /tmp/report.json
