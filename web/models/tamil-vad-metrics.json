@@ -1,0 +1,490 @@
+{
+  "task": "clip-level speech presence on held-out clips; not boundary accuracy",
+  "seed": 5147,
+  "training_commit": "5209237f226e5251470842749b2c98d9f1c00455",
+  "workflow_run": "50620339477",
+  "datasets": {
+    "dataset": "MLCommons/ml_spoken_words",
+    "language": "ta + hi_in + en_us",
+    "license": "CC-BY-4.0",
+    "revision": "0bc9df68e92fd6bb54176bf7eb29e2b9e97cb218",
+    "seed": 137,
+    "speaker_assignment_trial": 17,
+    "speaker_disjoint": true,
+    "negative_source": "synthetic+esc10",
+    "sample_rate": 16000,
+    "samples_per_clip": 16000,
+    "splits": {
+      "train": {
+        "examples": 504,
+        "speech": 252,
+        "non_speech": 252,
+        "esc10": 30,
+        "sha256": "0c12df570dfd8f0dd565f36fc84aa3a8fbb123b2e5ea5abf50e967305173b6d6",
+        "original_tamil_speakers": 41,
+        "fleurs_speech": 12
+      },
+      "validation": {
+        "examples": 160,
+        "speech": 80,
+        "non_speech": 80,
+        "speakers": 25,
+        "esc10": 10,
+        "sha256": "f5a115a598ca65c5be7aec83f7cf8cbf0c4896edd0885fc84f7e999806d57892"
+      },
+      "test": {
+        "examples": 176,
+        "speech": 88,
+        "non_speech": 88,
+        "esc10": 10,
+        "sha256": "825cfc62db383840db78e327b7c9844cedb9b81073bc3bfefdc7b0326918ccd6",
+        "original_tamil_speakers": 26,
+        "fleurs_speech": 8
+      }
+    },
+    "esc10_revision": "33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6",
+    "fleurs": {
+      "dataset": "google/fleurs",
+      "card": "https://huggingface.co/datasets/google/fleurs/blob/70bb2e84b976b7e960aa89f1c648e09c59f894dd/README.md",
+      "revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+      "license": "CC-BY-4.0",
+      "configs": [
+        "hi_in",
+        "en_us"
+      ],
+      "train_per_language": 6,
+      "test_per_language": 4,
+      "provenance": {
+        "train": {
+          "hi_in": [
+            {
+              "member": "10002503286825416621.wav",
+              "sha256": "82c1593352ebe5f130fce8471e260c1cd8b2f4e9b06e4ba3c91ca031f69d29f8"
+            },
+            {
+              "member": "1000501302680129094.wav",
+              "sha256": "012200dd15260cb088f5e553665f780e3850c2697b61f2d3dd7e1f56d51eaab7"
+            },
+            {
+              "member": "10048598968897501510.wav",
+              "sha256": "13115e11f9709d4e026b513c1637da35550af582418a10c40c15421c0dd62d49"
+            },
+            {
+              "member": "10050806452641029069.wav",
+              "sha256": "8e713c6ea4f56ed0f52137d5da32ed65cf0bcc487b28854558a43cc7112f236d"
+            },
+            {
+              "member": "1005638204747132541.wav",
+              "sha256": "3fe227fb07e9321ce72baa071531ad161d6386d782d2ca66f886061c290e5e16"
+            },
+            {
+              "member": "10056389542693352483.wav",
+              "sha256": "e3db3bf675ca6bce5476aabc3a133fea55c0198a94e426a065b9afa5578fe6b6"
+            }
+          ],
+          "en_us": [
+            {
+              "member": "10004088536354799741.wav",
+              "sha256": "515af915b2734270ff2974f0f6ed1eab83157819d793ed423f53bf20b86e3869"
+            },
+            {
+              "member": "10012216926115652402.wav",
+              "sha256": "c67c5e894850b571d1dec3e59d9aae3a456e845697a2d9b85674d75b0f4de809"
+            },
+            {
+              "member": "10035729252730569448.wav",
+              "sha256": "6f04b86ce2a7460bf4b3c75e5e7aa1cf6e66d9cbb3cd0611a08a0c8026b8ef15"
+            },
+            {
+              "member": "10038239648789136007.wav",
+              "sha256": "46ff15b9e0a23c131547a4a08e853beb6f6feec00ac7ede57f39d8f8b8dccecd"
+            },
+            {
+              "member": "10038782309165056980.wav",
+              "sha256": "3c3daa8b571e666c0df008465c0edf929052565b252634e8beb4745c3c59e49b"
+            },
+            {
+              "member": "10041973057502883658.wav",
+              "sha256": "158ed49cd84ee4eadf40aefb80a0fbca9e5737bb05dc0459c16203383cfe9397"
+            }
+          ]
+        },
+        "test": {
+          "hi_in": [
+            {
+              "member": "10011266027513218401.wav",
+              "sha256": "217f3abbd8e9cd3767d6e8b87d49fbf82421fc920a103de026b4586d7e644dc5"
+            },
+            {
+              "member": "10014385262415025488.wav",
+              "sha256": "b63e6ae5a8a5b53fcd5b60c467790baca13ca0c8490d35418d692ef7751a5459"
+            },
+            {
+              "member": "10015817292782645020.wav",
+              "sha256": "6c1e02d23469dcb2717843a2f4db5f363841a4967376fb587a902fea992c8868"
+            },
+            {
+              "member": "10027305580492162464.wav",
+              "sha256": "e15385240ea707ea4edfce9db06808efc73658090d132015b8baee99514e2f30"
+            }
+          ],
+          "en_us": [
+            {
+              "member": "1003119935936341070.wav",
+              "sha256": "33aca50159ec2e3cbcc894eb26faa916d6badb1b49fb75994973561540a7f012"
+            },
+            {
+              "member": "10052240106321793346.wav",
+              "sha256": "7603cae3294309ef70d234180cefccc3b13865ee525262228a636069b9b62841"
+            },
+            {
+              "member": "10235738076911595987.wav",
+              "sha256": "3802ffc3e69c66e0d2e66652015bff0c6b1b8498bfb8670623eb4e34bc9e008d"
+            },
+            {
+              "member": "10323357556845456822.wav",
+              "sha256": "6b3081a29a5bb6fc6434e8525690edc26b23844841e119c916183f4ba1863372"
+            }
+          ]
+        }
+      },
+      "selection": "deterministic official split archive prefix, centered 1-second mono PCM",
+      "positives": "separate-language read speech, not Hindi-English code-switching",
+      "negatives": "deterministic RMS-matched synthetic negatives separately generated per split",
+      "evaluation": "FLEURS test clips are never used for model fitting or validation"
+    }
+  },
+  "split": {
+    "train": {
+      "total": 504,
+      "speech": 252,
+      "sources": {
+        "esc10-chainsaw": 4,
+        "esc10-clock_tick": 4,
+        "esc10-crackling_fire": 4,
+        "esc10-dog": 3,
+        "esc10-helicopter": 3,
+        "esc10-rain": 3,
+        "esc10-rooster": 3,
+        "esc10-sea_waves": 3,
+        "esc10-sneezing": 3,
+        "fleurs-en_us": 6,
+        "fleurs-hi_in": 6,
+        "mlcommons-mswc-ta": 240,
+        "synthetic-chirp": 37,
+        "synthetic-filtered-noise": 37,
+        "synthetic-music-like": 37,
+        "synthetic-pulses": 37,
+        "synthetic-tone": 37,
+        "synthetic-wideband": 37
+      }
+    },
+    "dev": {
+      "total": 160,
+      "speech": 80,
+      "sources": {
+        "esc10-chainsaw": 2,
+        "esc10-clock_tick": 1,
+        "esc10-crackling_fire": 1,
+        "esc10-dog": 1,
+        "esc10-helicopter": 1,
+        "esc10-rain": 1,
+        "esc10-rooster": 1,
+        "esc10-sea_waves": 1,
+        "esc10-sneezing": 1,
+        "mlcommons-mswc-ta": 80,
+        "synthetic-chirp": 12,
+        "synthetic-filtered-noise": 12,
+        "synthetic-music-like": 11,
+        "synthetic-pulses": 12,
+        "synthetic-tone": 11,
+        "synthetic-wideband": 12
+      }
+    },
+    "test": {
+      "total": 176,
+      "speech": 88,
+      "sources": {
+        "esc10-chainsaw": 2,
+        "esc10-clock_tick": 1,
+        "esc10-crackling_fire": 1,
+        "esc10-dog": 1,
+        "esc10-helicopter": 1,
+        "esc10-rain": 1,
+        "esc10-rooster": 1,
+        "esc10-sea_waves": 1,
+        "esc10-sneezing": 1,
+        "fleurs-en_us": 4,
+        "fleurs-hi_in": 4,
+        "mlcommons-mswc-ta": 80,
+        "synthetic-chirp": 12,
+        "synthetic-filtered-noise": 14,
+        "synthetic-music-like": 13,
+        "synthetic-pulses": 12,
+        "synthetic-tone": 13,
+        "synthetic-wideband": 14
+      }
+    }
+  },
+  "validation": {
+    "threshold": 0.7,
+    "tp": 72,
+    "tn": 71,
+    "fp": 9,
+    "fn": 8,
+    "precision": 0.8888888888888888,
+    "recall": 0.9,
+    "f1": 0.8944099378881988,
+    "false_positive_rate": 0.1125
+  },
+  "test": {
+    "trained": {
+      "tp": 87,
+      "tn": 81,
+      "fp": 7,
+      "fn": 1,
+      "precision": 0.925531914893617,
+      "recall": 0.9886363636363636,
+      "f1": 0.9560439560439561,
+      "false_positive_rate": 0.07954545454545454
+    },
+    "energy": {
+      "tp": 83,
+      "tn": 4,
+      "fp": 84,
+      "fn": 5,
+      "precision": 0.49700598802395207,
+      "recall": 0.9431818181818182,
+      "f1": 0.6509803921568628,
+      "false_positive_rate": 0.9545454545454546
+    },
+    "silero": {
+      "tp": 86,
+      "tn": 88,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1,
+      "recall": 0.9772727272727273,
+      "f1": 0.9885057471264368,
+      "false_positive_rate": 0
+    }
+  },
+  "test_by_source": {
+    "esc10-chainsaw": {
+      "trained": {
+        "label": 0,
+        "detected": 1,
+        "total": 2
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 2
+      }
+    },
+    "esc10-clock_tick": {
+      "trained": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      }
+    },
+    "esc10-crackling_fire": {
+      "trained": {
+        "label": 0,
+        "detected": 1,
+        "total": 1
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      }
+    },
+    "esc10-dog": {
+      "trained": {
+        "label": 0,
+        "detected": 1,
+        "total": 1
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      }
+    },
+    "esc10-helicopter": {
+      "trained": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      }
+    },
+    "esc10-rain": {
+      "trained": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      }
+    },
+    "esc10-rooster": {
+      "trained": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      }
+    },
+    "esc10-sea_waves": {
+      "trained": {
+        "label": 0,
+        "detected": 1,
+        "total": 1
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      }
+    },
+    "esc10-sneezing": {
+      "trained": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 1
+      }
+    },
+    "fleurs-en_us": {
+      "trained": {
+        "label": 1,
+        "detected": 4,
+        "total": 4
+      },
+      "silero": {
+        "label": 1,
+        "detected": 4,
+        "total": 4
+      }
+    },
+    "fleurs-hi_in": {
+      "trained": {
+        "label": 1,
+        "detected": 4,
+        "total": 4
+      },
+      "silero": {
+        "label": 1,
+        "detected": 4,
+        "total": 4
+      }
+    },
+    "mlcommons-mswc-ta": {
+      "trained": {
+        "label": 1,
+        "detected": 79,
+        "total": 80
+      },
+      "silero": {
+        "label": 1,
+        "detected": 78,
+        "total": 80
+      }
+    },
+    "synthetic-chirp": {
+      "trained": {
+        "label": 0,
+        "detected": 0,
+        "total": 12
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 12
+      }
+    },
+    "synthetic-filtered-noise": {
+      "trained": {
+        "label": 0,
+        "detected": 2,
+        "total": 14
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 14
+      }
+    },
+    "synthetic-music-like": {
+      "trained": {
+        "label": 0,
+        "detected": 1,
+        "total": 13
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 13
+      }
+    },
+    "synthetic-pulses": {
+      "trained": {
+        "label": 0,
+        "detected": 0,
+        "total": 12
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 12
+      }
+    },
+    "synthetic-tone": {
+      "trained": {
+        "label": 0,
+        "detected": 0,
+        "total": 13
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 13
+      }
+    },
+    "synthetic-wideband": {
+      "trained": {
+        "label": 0,
+        "detected": 0,
+        "total": 14
+      },
+      "silero": {
+        "label": 0,
+        "detected": 0,
+        "total": 14
+      }
+    }
+  }
+}

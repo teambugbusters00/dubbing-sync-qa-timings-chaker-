@@ -74,12 +74,19 @@ def read_prefix(source, count, language):
                 continue
             content = archive.extractfile(member).read()
             try:
-                with wave.open(io.BytesIO(content)) as wav:
-                    rate = wav.getframerate()
-                    if wav.getnchannels() != 1 or wav.getsampwidth() != 2 or rate < 1000:
-                        continue
-                    duration_ms = wav.getnframes() * 1000 // rate
-            except (ValueError, EOFError, wave.Error):
+                raw = subprocess.run(
+                    ["ffmpeg", "-nostdin", "-v", "error", "-f", "wav", "-i", "pipe:0",
+                     "-ac", "1", "-ar", "16000", "-f", "s16le", "pipe:1"],
+                    input=content, capture_output=True, timeout=15, check=True,
+                ).stdout
+                duration_ms = len(raw) * 1000 // 32000
+                normalized = io.BytesIO()
+                with wave.open(normalized, "wb") as wav:
+                    wav.setnchannels(1)
+                    wav.setsampwidth(2)
+                    wav.setframerate(16000)
+                    wav.writeframes(raw)
+            except (OSError, ValueError, EOFError, wave.Error, subprocess.SubprocessError):
                 continue
             if duration_ms < CROP_MS:
                 continue
@@ -89,7 +96,7 @@ def read_prefix(source, count, language):
                 "archive_ordinal": ordinal,
                 "sha256": hashlib.sha256(content).hexdigest(),
                 "source_duration_ms": duration_ms,
-                "wav": base64.b64encode(content).decode("ascii"),
+                "wav": base64.b64encode(normalized.getvalue()).decode("ascii"),
             })
             if len(clips) == count:
                 break
@@ -163,7 +170,7 @@ def main():
     print(json.dumps({
         "dataset": REPO, "dataset_card": CARD, "license": "CC BY 4.0", "revision": REVISION,
         "split": "test", "excerpt_ms": CROP_MS, "source": "official FLEURS test tar archive",
-        "sampling": "first qualifying mono PCM WAV archive members, with a centered 2 s excerpt",
+        "sampling": "first qualifying WAV archive members, decoded to mono PCM with a centered 2 s excerpt",
         "evaluation": "positive-only weak speech-presence probe on read utterances; no manual speech timestamps",
         "limits": "separate language clips, not Hindi-English code-switching, dubbing timing accuracy, or false-positive measurement",
         "mode": "probe" if args.probe_only else "browser_model_eval",

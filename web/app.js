@@ -8,7 +8,7 @@ function show(r,wav){
  report=r;$("rows").replaceChildren();
  const baseline=r.comparison?.energy;
  $("baseline-heading").hidden=!baseline;$("comparison").hidden=!baseline;
- if(baseline){const label=r.detection_mode==="tamil_trained_vad"?"Tamil-trained model":"Silero AI";const different=r.cues.filter((c,i)=>JSON.stringify(c.flags)!==JSON.stringify(baseline.cues[i].flags)).length;
+ if(baseline){const label=r.detection_mode==="tamil_trained_vad"?"Custom model":"Silero AI";const different=r.cues.filter((c,i)=>JSON.stringify(c.flags)!==JSON.stringify(baseline.cues[i].flags)).length;
  $("comparison").textContent=label+" flags "+r.review_cues+" cue(s); the energy baseline flags "+baseline.review_cues+". Their flags differ on "+different+" cue(s).";}
  $("summary").textContent=r.review_cues+" of "+r.cues.length+" cues need review";
  if(audioURL)URL.revokeObjectURL(audioURL);
@@ -26,7 +26,7 @@ function show(r,wav){
 async function run(source,mode="files") {
  const selected=document.querySelector('input[name="mode"]:checked').value;
  const detector=mode==="tones"?"energy":mode==="speech-sample"&&selected==="energy"?"speech":selected;
- const caption=detector==="trained"?"Tamil-trained model":detector==="speech"?"Silero AI":"Energy baseline";
+ const caption=detector==="trained"?"Custom model":detector==="speech"?"Silero AI":"Energy baseline";
  say(detector==="energy"?"Analyzing…":"Loading "+caption+" and analyzing audio locally…");
  $("analyze").disabled=$("demo").disabled=$("speech-sample").disabled=true;$("result").hidden=true;report=null;
  try {
