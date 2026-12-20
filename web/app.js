@@ -8,8 +8,8 @@ function show(r,wav){
  report=r;$("rows").replaceChildren();
  const baseline=r.comparison?.energy;
  $("baseline-heading").hidden=!baseline;$("comparison").hidden=!baseline;
- if(baseline){const different=r.cues.filter((c,i)=>JSON.stringify(c.flags)!==JSON.stringify(baseline.cues[i].flags)).length;
- $("comparison").textContent="AI flags "+r.review_cues+" cue(s); the energy baseline flags "+baseline.review_cues+". Their flags differ on "+different+" cue(s).";}
+ if(baseline){const label=r.detection_mode==="tamil_trained_vad"?"Tamil-trained model":"Silero AI";const different=r.cues.filter((c,i)=>JSON.stringify(c.flags)!==JSON.stringify(baseline.cues[i].flags)).length;
+ $("comparison").textContent=label+" flags "+r.review_cues+" cue(s); the energy baseline flags "+baseline.review_cues+". Their flags differ on "+different+" cue(s).";}
  $("summary").textContent=r.review_cues+" of "+r.cues.length+" cues need review";
  if(audioURL)URL.revokeObjectURL(audioURL);
  audioURL=URL.createObjectURL(new Blob([wav],{type:"audio/wav"}));$("player").src=audioURL;
@@ -24,10 +24,21 @@ function show(r,wav){
  $("result").hidden=false;
 }
 async function run(source,mode="files") {
- const speech=mode==="speech-sample"||(mode==="files"&&document.querySelector('input[name="mode"]:checked').value==="speech");
- say(speech?"Loading the speech model and analyzing audio locally…":"Analyzing…");
+ const selected=document.querySelector('input[name="mode"]:checked').value;
+ const detector=mode==="tones"?"energy":mode==="speech-sample"&&selected==="energy"?"speech":selected;
+ const caption=detector==="trained"?"Tamil-trained model":detector==="speech"?"Silero AI":"Energy baseline";
+ say(detector==="energy"?"Analyzing…":"Loading "+caption+" and analyzing audio locally…");
  $("analyze").disabled=$("demo").disabled=$("speech-sample").disabled=true;$("result").hidden=true;report=null;
- try{await new Promise(r=>requestAnimationFrame(r));const data=await source();const tolerance=mode==="speech-sample"?250:Number($("tol").value);const r=speech?await DubSyncSpeech.analyze(data.srt,data.wav,tolerance):DubSyncQA.analyze(data.srt,data.wav,tolerance);show(r,data.wav);say(mode==="tones"?"Energy baseline sample loaded. These are synthetic tones, not speech." :mode==="speech-sample"?"Synthetic speech comparison complete (250 ms tolerance).":speech?"AI speech comparison complete.":"Energy baseline complete.");}
+ try {
+   await new Promise(r=>requestAnimationFrame(r));
+   const data=await source();
+   const tolerance=mode==="speech-sample"?250:Number($("tol").value);
+   const api=detector==="trained"?DubSyncTrained:detector==="speech"?DubSyncSpeech:DubSyncQA;
+   const r=await api.analyze(data.srt,data.wav,tolerance);
+   show(r,data.wav);
+   say(mode==="tones"?"Energy baseline sample loaded. These are synthetic tones, not speech.":
+       mode==="speech-sample"?caption+" sample comparison complete (250 ms tolerance).":caption+" analysis complete.");
+ }
  catch(e){say(e.message||"Could not analyze these inputs.",true);}finally{$("analyze").disabled=$("demo").disabled=$("speech-sample").disabled=false;}
 }
 $("run-form").onsubmit=e=>{e.preventDefault();run(async()=>{const s=$("srt").files[0],w=$("wav").files[0];if(!s||!w)throw Error("Choose an SRT and WAV file.");if(s.size>2e6||w.size>130e6)throw Error("Use SRT up to 2 MB and WAV up to 130 MB.");return {srt:await s.text(),wav:await w.arrayBuffer()};});};

@@ -1,0 +1,42 @@
+name: Train Tamil speech detector
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/train-vad.yml"
+      - "training/**"
+      - "web/timing.js"
+      - "web/speech.js"
+      - "web/trained-vad.js"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    name: Train, evaluate and export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Fetch the public data and preserve the split
+        run: python3 training/prepare_dataset.py --output-dir "$RUNNER_TEMP/dub-data" --cache-dir "$RUNNER_TEMP/dub-cache" --esc10 --workers 6
+      - name: Fit model and compare on held-out clips
+        run: |
+          node web/test.cjs
+          node web/trained-vad.test.cjs
+          npm install --prefix "$RUNNER_TEMP/dub-deps" --ignore-scripts --no-audit --no-fund onnxruntime-web@1.22.0 @ricky0123/vad-web@0.0.31
+          NODE_PATH="$RUNNER_TEMP/dub-deps/node_modules" node training/train.cjs "$RUNNER_TEMP/dub-data" "$RUNNER_TEMP/dub-output" --silero
+          cat "$RUNNER_TEMP/dub-output/metrics.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain model weights and metrics only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tamil-vad-weights-and-metrics
+          path: |
+            ${{ runner.temp }}/dub-output/tamil-vad.json
+            ${{ runner.temp }}/dub-output/metrics.json
+          if-no-files-found: error
+          retention-days: 5

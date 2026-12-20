@@ -2,7 +2,6 @@
 (() => {
   const runtime = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
   const weights = "https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/silero_vad_v5.onnx";
-  const modelRate = 16000;
   const frameSize = 512;
   const contextSize = 64;
   const frameMs = 32;
@@ -32,29 +31,6 @@
       }).catch(error => { runtimeReady = undefined; throw error; });
     }
     return runtimeReady;
-  }
-
-  function resample({view, offset, count, rate}) {
-    const at = i => view.getInt16(offset + 2 * i, true) / 32768;
-    const ratio = rate / modelRate;
-    const samples = new Float32Array(Math.floor(count / ratio));
-    for (let i = 0; i < samples.length; i++) {
-      const from = i * ratio;
-      const lo = Math.floor(from);
-      if (ratio <= 1) {
-        const frac = from - lo;
-        samples[i] = at(lo) * (1-frac) + at(Math.min(lo+1, count-1)) * frac;
-      } else {
-        const to = Math.min(count, (i+1) * ratio);
-        let sum = 0;
-        for (let j = lo; j < Math.ceil(to); j++) {
-          const overlap = Math.max(0, Math.min(j+1,to) - Math.max(j,from));
-          sum += at(j) * overlap;
-        }
-        samples[i] = sum / (to - from);
-      }
-    }
-    return samples;
   }
 
   // Silero v5 consumes 512 samples plus the preceding 64 as context.
@@ -121,7 +97,7 @@
         referrerPolicy:"no-referrer", credentials:"omit", signal:AbortSignal.timeout(15000),
       });
       if (!response.ok) throw Error("The speech model download failed.");
-      spans = await detectSpeech(ort, await response.arrayBuffer(), resample(audio), audio.duration);
+      spans = await detectSpeech(ort, await response.arrayBuffer(), qa.resample16k(audio), audio.duration);
     } catch (error) {
       console.warn("Speech model unavailable:", error);
       throw Error("AI speech detection could not run. Retry with an internet connection or choose Energy baseline.");

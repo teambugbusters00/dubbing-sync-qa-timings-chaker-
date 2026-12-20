@@ -26,6 +26,29 @@ function readWav(buffer) {
  const count=pcm.length/2,duration=Math.round(1000*count/fmt.rate);if(duration>20*60*1000)throw Error("Use a clip no longer than 20 minutes.");
  return {view:v,offset:pcm.start,count,rate:fmt.rate,duration};
 }
+function resample16k({view, offset, count, rate}) {
+    const at = i => view.getInt16(offset + 2 * i, true) / 32768;
+    const ratio = rate / 16000;
+    const samples = new Float32Array(Math.floor(count / ratio));
+    for (let i = 0; i < samples.length; i++) {
+      const from = i * ratio;
+      const lo = Math.floor(from);
+      if (ratio <= 1) {
+        const frac = from - lo;
+        samples[i] = at(lo) * (1-frac) + at(Math.min(lo+1, count-1)) * frac;
+      } else {
+        const to = Math.min(count, (i+1) * ratio);
+        let sum = 0;
+        for (let j = lo; j < Math.ceil(to); j++) {
+          const overlap = Math.max(0, Math.min(j+1,to) - Math.max(j,from));
+          sum += at(j) * overlap;
+        }
+        samples[i] = sum / (to - from);
+      }
+    }
+    return samples;
+  }
+
 function detectWav(buffer, floor=-36) {
  const {view:v,offset,count,rate,duration}=readWav(buffer);
  const step=Math.max(1,Math.round(rate/100)),level=(32768*10**(floor/20))**2;
@@ -63,5 +86,5 @@ function sample(){
  for(const [a,b] of activity)for(let i=a*8;i<b*8;i++)d.setInt16(44+i*2,9000*Math.sin(2*Math.PI*220*i/rate),true);
  return {srt,wav};
 }
-const api={analyze,sample,parseSrt,readWav,detectWav,review};if(typeof module!=="undefined")module.exports=api;else globalThis.DubSyncQA=api;
+const api={analyze,sample,parseSrt,readWav,resample16k,detectWav,review};if(typeof module!=="undefined")module.exports=api;else globalThis.DubSyncQA=api;
 })();
